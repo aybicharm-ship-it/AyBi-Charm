@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Admin | AyBi Charm</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.0"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="config.js"></script>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-left"><img src="logo.png" alt="Logo"></div>
+            <div class="nav-center">ESPACE ADMIN</div>
+            <ul class="nav-right">
+                <li><a href="articles.html">BOUTIQUE</a></li>
+                <li><button id="theme-toggle">🌓 MODE</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main style="display: flex; justify-content: center; align-items: center; padding: 60px 20px;">
+        <div style="background: var(--card); padding: 40px; border-radius: 20px; border: 1px solid var(--gold); width: 100%; max-width: 550px;">
+            <h2 style="font-family:'Playfair Display'; text-align:center; margin-bottom:40px;">Nouveau Produit</h2>
+            <form id="adminForm" style="display: flex; flex-direction: column; gap: 20px;">
+                <input type="text" id="pName" placeholder="Nom de l'article" required style="padding:15px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px;">
+                <input type="number" id="pPrice" placeholder="Prix (DH)" required style="padding:15px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px;">
+                <select id="pCat" style="padding:15px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px;">
+                    <option value="Bracelets">Bracelets</option>
+                    <option value="Bangles">Bangles</option>
+                </select>
+                <div style="border:1.5px dashed var(--gold); padding:20px; border-radius:8px; text-align:center;">
+                    <input type="file" id="pFile" required style="font-size:0.8rem;">
+                </div>
+                <button type="submit" id="subBtn" class="btn-gold" style="padding:18px;">Publier l'Article</button>
+            </form>
+        </div>
+    </main>
+
+    <footer><p style="text-align:center; opacity:0.5;">Gestion de catalogue - AyBi Charm</p></footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('adminForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('subBtn');
+            btn.innerText = "Téléchargement en cours...";
+            btn.disabled = true;
+
+            const file = document.getElementById('pFile').files[0];
+            try {
+                // Création du fichier dans le Storage
+                const up = await storage.createFile(BUCKET_ID, ID.unique(), file);
+                // Création du document
+                await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), {
+                    name: document.getElementById('pName').value,
+                    price: parseFloat(document.getElementById('pPrice').value),
+                    category: document.getElementById('pCat').value,
+                    image_id: up.$id
+                });
+                alert("Produit ajouté !");
+                window.location.href = 'articles.html';
+            } catch(err) {
+                alert("Erreur : " + err.message);
+                btn.innerText = "Publier l'Article";
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
